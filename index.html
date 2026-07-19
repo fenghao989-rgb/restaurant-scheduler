@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#23645d">
+  <title>餐厅月历排班</title>
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --paper: #ffffff;
+      --line: #ded6c8;
+      --text: #24211d;
+      --muted: #716a61;
+      --green: #23645d;
+      --green-soft: #e8f3ee;
+      --brown: #7f4f24;
+      --brown-soft: #f3e6d5;
+      --warn: #a33f1c;
+      --warn-soft: #fff0e6;
+      --gray-soft: #eeeeee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 28px;
+    }
+
+    .top {
+      display: grid;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(62, 48, 28, 0.06);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 180px 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #5d554b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input[type="date"],
+    input[type="file"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cfc4b5;
+      border-radius: 6px;
+      background: #fffdf8;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="date"],
+    input[type="file"],
+    input[type="number"],
+    select {
+      min-height: 42px;
+      padding: 8px 10px;
+    }
+
+    textarea {
+      min-height: 42px;
+      max-height: 120px;
+      resize: vertical;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(35, 100, 93, 0.14);
+    }
+
+    .btn {
+      min-height: 42px;
+      border-radius: 6px;
+      padding: 0 15px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn.light {
+      border: 1px solid #c9bba9;
+      background: #fffdf8;
+      color: #4d443a;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 31px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      background: #efe7db;
+      color: #4f4840;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .chip.good {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .chip.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .calendar-wrap {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(62, 48, 28, 0.06);
+    }
+
+    .role-wrap {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(62, 48, 28, 0.06);
+    }
+
+    .salary-wrap {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(62, 48, 28, 0.06);
+    }
+
+    .salary-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+
+    .salary-panel {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+
+    .salary-card {
+      border: 1px solid #e6ded2;
+      border-radius: 8px;
+      background: #fffdf8;
+      padding: 12px;
+    }
+
+    .salary-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .salary-lines {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .salary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed #ddd2c3;
+      padding-bottom: 7px;
+    }
+
+    .salary-line strong {
+      font-size: 16px;
+    }
+
+    .salary-table-wrap {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e6ded2;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .salary-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+
+    .salary-table th,
+    .salary-table td {
+      border: 1px solid #e6ded2;
+      padding: 9px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .salary-table th:first-child,
+    .salary-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      width: 150px;
+      background: #fbf7ef;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .salary-total {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .salary-adjust-input {
+      width: 96px;
+      max-width: 100%;
+      border: 1px solid #d9cfc0;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font: inherit;
+      font-weight: 800;
+      text-align: right;
+      color: #254e49;
+      background: #f8fbf6;
+    }
+
+    .salary-adjust-input:focus {
+      outline: 2px solid rgba(44, 112, 96, 0.22);
+      border-color: #7eb3a5;
+    }
+
+    .role-tools {
+      display: grid;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+
+    .role-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .role-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .remark-input {
+      min-height: 42px;
+      width: 150px;
+      border: 1px solid #cfc4b5;
+      border-radius: 6px;
+      background: #fffdf8;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 34px;
+      border: 1px dashed #cfc4b5;
+      border-radius: 6px;
+      background: #fffdf8;
+      padding: 8px;
+    }
+
+    .person-chip {
+      border-radius: 5px;
+      background: #f1e7d9;
+      color: #4d443a;
+      padding: 6px 9px;
+      font-size: 13px;
+      font-weight: 900;
+      user-select: none;
+    }
+
+    .person-chip.remark {
+      background: #e8f3ee;
+      color: var(--green);
+    }
+
+    .person-chip.dragging {
+      opacity: 0.45;
+    }
+
+    .role-cards {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .role-range-title {
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .role-day-card {
+      border: 1px solid #222222;
+      border-radius: 6px;
+      background: white;
+      overflow: hidden;
+    }
+
+    .role-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #222222;
+      background: #fbf7ef;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .role-slot {
+      min-height: 112px;
+      border-right: 1px solid #222222;
+      padding: 8px;
+    }
+
+    .role-slot:last-child {
+      border-right: 0;
+    }
+
+    .role-slot.rest {
+      background: #ffff00;
+    }
+
+    .role-slot-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .drop-cell {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-direction: column;
+      gap: 5px;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .drop-cell.over {
+      outline: 3px solid rgba(35, 100, 93, 0.22);
+      background: rgba(35, 100, 93, 0.08);
+    }
+
+    .cell-name {
+      display: inline-block;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-weight: 800;
+      cursor: grab;
+      text-align: center;
+    }
+
+    .person-block {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      border-radius: 5px;
+      padding: 2px 4px;
+      cursor: grab;
+      text-align: center;
+    }
+
+    .person-block.over {
+      background: rgba(35, 100, 93, 0.1);
+      outline: 2px solid rgba(35, 100, 93, 0.24);
+    }
+
+    .person-block .cell-name {
+      padding: 0;
+      cursor: inherit;
+    }
+
+    .person-note {
+      color: #7a6d5f;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .cell-name.remark {
+      background: transparent;
+      color: #7a6d5f;
+      font-size: 11px;
+      font-weight: 400;
+      cursor: grab;
+    }
+
+    .month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding: 13px 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .legend span {
+      border-radius: 999px;
+      padding: 5px 9px;
+    }
+
+    .work-mark {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .off-mark {
+      background: var(--brown-soft);
+      color: var(--brown);
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .weekday {
+      border-bottom: 1px solid var(--line);
+      background: #fbf7ef;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .day,
+    .blank {
+      min-height: 168px;
+      border-right: 1px solid #eee5d8;
+      border-bottom: 1px solid #eee5d8;
+      padding: 10px;
+    }
+
+    .day:nth-child(7n),
+    .blank:nth-child(7n) {
+      border-right: 0;
+    }
+
+    .blank {
+      background: #fbfaf7;
+    }
+
+    .day.weekend {
+      background: #fff8ec;
+    }
+
+    .date-line {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-num {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .need {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .shortage {
+      display: inline-block;
+      margin-top: 6px;
+      border-radius: 5px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .section {
+      margin-top: 9px;
+    }
+
+    .section-title {
+      margin: 0 0 5px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .section-title.work {
+      color: var(--green);
+    }
+
+    .section-title.off {
+      color: var(--brown);
+    }
+
+    .names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .tag.work {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.off {
+      background: var(--brown-soft);
+      color: var(--brown);
+    }
+
+    .empty {
+      color: #8a8379;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .calendar {
+        grid-template-columns: 1fr;
+      }
+
+      .weekday,
+      .blank {
+        display: none;
+      }
+
+      .day {
+        min-height: auto;
+        border-right: 0;
+      }
+
+      .role-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 10px;
+      }
+
+      .top,
+      .calendar-wrap,
+      .role-wrap,
+      .salary-wrap {
+        border-radius: 6px;
+      }
+
+      .title-row,
+      .month-head,
+      .salary-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .btn,
+      .remark-input {
+        width: 100%;
+      }
+
+      .role-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        justify-content: stretch;
+      }
+
+      .role-actions .remark-input,
+      .role-actions .primary {
+        grid-column: 1 / -1;
+      }
+
+      .pool {
+        max-height: 140px;
+        overflow: auto;
+      }
+
+      .person-chip {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+
+      .role-range-title {
+        font-size: 20px;
+      }
+
+      .role-cards {
+        padding: 10px;
+      }
+
+      .role-day-head {
+        font-size: 16px;
+      }
+
+      .role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .role-slot {
+        min-height: 92px;
+        border-right: 1px solid #222222;
+        border-bottom: 1px solid #222222;
+      }
+
+      .role-slot:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .role-slot:nth-last-child(-n + 1) {
+        border-bottom: 0;
+      }
+
+      .salary-panel {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+
+      .salary-table {
+        min-width: 680px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="top">
+      <div class="title-row">
+        <div>
+          <h1>餐厅月历排班</h1>
+          <p class="subtitle">选择任意日期后自动识别对应月份。名单可直接输入，也可上传 txt/csv 文件。</p>
+        </div>
+        <div class="role-actions">
+          <button class="btn light" id="sampleBtn">填入示例</button>
+          <button class="btn light" id="clearSaveBtn">清空保存</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="dateInput">选择日期
+          <input id="dateInput" type="date">
+        </label>
+        <label for="namesInput">人员名单
+          <textarea id="namesInput" placeholder="每行一个姓名，或用逗号分隔"></textarea>
+        </label>
+        <label for="fileInput">上传名单
+          <input id="fileInput" type="file" accept=".txt,.csv">
+        </label>
+        <button class="btn primary" id="exportBtn">导出排班</button>
+      </div>
+
+      <div class="summary" id="summary"></div>
+    </section>
+
+    <section class="calendar-wrap">
+      <div class="month-head">
+        <h2 id="monthTitle">排班日历</h2>
+        <div class="legend">
+          <span class="work-mark">上班</span>
+          <span class="off-mark">休息</span>
+          <span>周一 6 人 / 周二至周五 4 人 / 周末 6 人</span>
+        </div>
+      </div>
+      <div class="calendar" id="calendar"></div>
+    </section>
+
+    <section class="role-wrap">
+      <div class="role-tools">
+        <div class="role-head">
+          <div>
+            <h2>岗位工作安排表</h2>
+            <p class="subtitle">把人员标签拖到对应岗位格子里；值班列会同步到月历和薪资。工作日 1 人值班，周末 2 人值班。</p>
+          </div>
+          <div class="role-actions">
+            <input class="remark-input" id="roleStartInput" type="date" title="开始日期">
+            <input class="remark-input" id="roleEndInput" type="date" title="截止日期">
+            <input class="remark-input" id="remarkInput" type="text" placeholder="输入备注">
+            <button class="btn light" id="addRemarkBtn">添加备注</button>
+            <button class="btn light" id="resetRoleBtn">重置示例</button>
+            <button class="btn primary" id="exportExcelBtn">导出 Excel</button>
+          </div>
+        </div>
+        <div class="pool" id="peoplePool"></div>
+      </div>
+      <h3 class="role-range-title" id="roleCaption">工作安排表</h3>
+      <div class="role-cards" id="roleBody"></div>
+    </section>
+
+    <section class="salary-wrap">
+      <div class="salary-head">
+        <div>
+          <h2>员工薪资计算</h2>
+          <p class="subtitle" id="salaryNote">按月薪 5000 元计算，日薪为 5000 / 30。重复值班补发和岗位补贴手动输入，系统只做应发合计。</p>
+        </div>
+        <label for="baseSalaryInput">月基本工资
+          <input class="remark-input" id="baseSalaryInput" type="number" min="0" step="100" value="5000">
+        </label>
+      </div>
+      <div class="salary-panel">
+        <section class="salary-card">
+          <h3>单人薪资</h3>
+          <label for="salaryEmployeeSelect">选择员工
+            <select id="salaryEmployeeSelect"></select>
+          </label>
+          <div class="salary-lines" id="salaryDetail"></div>
+        </section>
+        <section class="salary-table-wrap">
+          <table class="salary-table" id="salaryTable"></table>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sampleNames = ["罗多多", "佟静", "焦子辰", "宋嘉琪", "裴向东", "咎巧玉", "孙鹏", "程春华", "宋佳琪"].join("\n");
+    const weekNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    const roleKeys = ["front", "grill", "hotpot", "dish", "runner", "leader", "rest"];
+    const defaultRemarks = ["/", "上午11点上班"];
+    const hiddenRemarks = [];
+    const customRemarks = [];
+    const salaryAdjustments = {};
+    const salaryAllowances = {};
+    const roleState = { baseDate: "", namesKey: "", rows: [] };
+    const state = { days: [], monthValue: "" };
+    const storageKey = "restaurantSchedulerDraft:v1";
+
+    const dateInput = document.getElementById("dateInput");
+    const namesInput = document.getElementById("namesInput");
+    const fileInput = document.getElementById("fileInput");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearSaveBtn = document.getElementById("clearSaveBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const summary = document.getElementById("summary");
+    const monthTitle = document.getElementById("monthTitle");
+    const calendar = document.getElementById("calendar");
+    const peoplePool = document.getElementById("peoplePool");
+    const roleBody = document.getElementById("roleBody");
+    const roleCaption = document.getElementById("roleCaption");
+    const roleStartInput = document.getElementById("roleStartInput");
+    const roleEndInput = document.getElementById("roleEndInput");
+    const remarkInput = document.getElementById("remarkInput");
+    const addRemarkBtn = document.getElementById("addRemarkBtn");
+    const resetRoleBtn = document.getElementById("resetRoleBtn");
+    const exportExcelBtn = document.getElementById("exportExcelBtn");
+    const baseSalaryInput = document.getElementById("baseSalaryInput");
+    const salaryNote = document.getElementById("salaryNote");
+    const salaryEmployeeSelect = document.getElementById("salaryEmployeeSelect");
+    const salaryDetail = document.getElementById("salaryDetail");
+    const salaryTable = document.getElementById("salaryTable");
+
+    function todayValue() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getMonthValue(dateValue) {
+      return dateValue.slice(0, 7);
+    }
+
+    function parseDateValue(dateValue) {
+      const [year, month, day] = dateValue.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDateValue(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatCnDate(date) {
+      return `${date.getMonth() + 1}月${date.getDate()}号`;
+    }
+
+    function addDays(dateValue, offset) {
+      const date = parseDateValue(dateValue);
+      date.setDate(date.getDate() + offset);
+      return date;
+    }
+
+    function nextWeekMonday(dateValue) {
+      const date = parseDateValue(dateValue);
+      const day = date.getDay();
+      const daysUntilNextMonday = ((8 - day) % 7) || 7;
+      date.setDate(date.getDate() + daysUntilNextMonday);
+      return formatDateValue(date);
+    }
+
+    function daysBetween(startDateValue, endDateValue) {
+      const start = parseDateValue(startDateValue);
+      const end = parseDateValue(endDateValue);
+      return Math.max(0, Math.round((end - start) / 86400000)) + 1;
+    }
+
+    function defaultRoleStartDate() {
+      return roleStartInput.value || nextWeekMonday(dateInput.value || todayValue());
+    }
+
+    function defaultRoleEndDate(startDateValue) {
+      return roleEndInput.value || formatDateValue(addDays(startDateValue, 6));
+    }
+
+    function ensureRoleDateInputs() {
+      const startDate = roleStartInput.value || nextWeekMonday(dateInput.value || todayValue());
+      roleStartInput.value = startDate;
+      if (!roleEndInput.value || parseDateValue(roleEndInput.value) < parseDateValue(startDate)) {
+        roleEndInput.value = formatDateValue(addDays(startDate, 6));
+      }
+    }
+
+    function saveAppState() {
+      const payload = {
+        dateValue: dateInput.value,
+        roleStartDate: roleStartInput.value,
+        roleEndDate: roleEndInput.value,
+        baseSalary: baseSalaryInput.value,
+        salaryAdjustments,
+        salaryAllowances,
+        namesText: namesInput.value,
+        hiddenRemarks,
+        customRemarks,
+        roleState,
+      };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(payload));
+      } catch (error) {
+        // Some private browsing modes block localStorage; the page still works.
+      }
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (saved.dateValue) dateInput.value = saved.dateValue;
+        if (saved.roleStartDate) roleStartInput.value = saved.roleStartDate;
+        if (saved.roleEndDate) roleEndInput.value = saved.roleEndDate;
+        if (saved.baseSalary) baseSalaryInput.value = saved.baseSalary;
+        if (saved.namesText) namesInput.value = saved.namesText;
+        Object.keys(salaryAdjustments).forEach((key) => delete salaryAdjustments[key]);
+        Object.assign(salaryAdjustments, saved.salaryAdjustments || {});
+        Object.keys(salaryAllowances).forEach((key) => delete salaryAllowances[key]);
+        Object.assign(salaryAllowances, saved.salaryAllowances || {});
+        hiddenRemarks.splice(0, hiddenRemarks.length, ...(saved.hiddenRemarks || []));
+        customRemarks.splice(0, customRemarks.length, ...(saved.customRemarks || []));
+        if (saved.roleState) {
+          roleState.baseDate = saved.roleState.baseDate || "";
+          roleState.namesKey = saved.roleState.namesKey || "";
+          roleState.rows = Array.isArray(saved.roleState.rows) ? saved.roleState.rows : [];
+        }
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function clearSavedState() {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch (error) {
+        // Ignore storage cleanup failures.
+      }
+      hiddenRemarks.splice(0, hiddenRemarks.length);
+      customRemarks.splice(0, customRemarks.length);
+      Object.keys(salaryAdjustments).forEach((key) => delete salaryAdjustments[key]);
+      Object.keys(salaryAllowances).forEach((key) => delete salaryAllowances[key]);
+      roleState.baseDate = "";
+      roleState.namesKey = "";
+      roleState.rows = [];
+      dateInput.value = todayValue();
+      roleStartInput.value = "";
+      roleEndInput.value = "";
+      baseSalaryInput.value = "5000";
+      namesInput.value = "";
+      ensureRoleDateInputs();
+      render();
+    }
+
+    function parseNames(value) {
+      const seen = new Set();
+      return value
+        .split(/[\n,，;；\t]+/)
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .filter((name) => {
+          const key = name.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    function generateSchedule(names, monthValue) {
+      const [year, month] = monthValue.split("-").map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+      const shifts = new Map(names.map((name) => [name, 0]));
+      const offDays = new Map(names.map((name) => [name, 0]));
+      const lastWorked = new Map(names.map((name) => [name, false]));
+      const days = [];
+
+      for (let day = 1; day <= totalDays; day += 1) {
+        const date = new Date(year, month - 1, day);
+        const weekIndex = date.getDay();
+        const isWeekend = weekIndex === 0 || weekIndex === 6;
+        const isMonday = weekIndex === 1;
+        const required = isWeekend || isMonday ? 6 : 4;
+        const offCapacity = Math.max(0, names.length - required);
+
+        const off = [...names]
+          .filter((name) => (offDays.get(name) || 0) < 2)
+          .sort((a, b) => {
+            const offDiff = (offDays.get(a) || 0) - (offDays.get(b) || 0);
+            if (offDiff !== 0) return offDiff;
+            const shiftDiff = (shifts.get(b) || 0) - (shifts.get(a) || 0);
+            if (shiftDiff !== 0) return shiftDiff;
+            return a.localeCompare(b, "zh-Hans-CN");
+          })
+          .slice(0, offCapacity);
+
+        off.forEach((name) => offDays.set(name, (offDays.get(name) || 0) + 1));
+
+        const workers = [...names]
+          .filter((name) => !off.includes(name))
+          .sort((a, b) => {
+            const workedDiff = Number(lastWorked.get(a)) - Number(lastWorked.get(b));
+            if (workedDiff !== 0) return workedDiff;
+            const shiftDiff = (shifts.get(a) || 0) - (shifts.get(b) || 0);
+            if (shiftDiff !== 0) return shiftDiff;
+            const offDiff = (offDays.get(b) || 0) - (offDays.get(a) || 0);
+            if (offDiff !== 0) return offDiff;
+            return a.localeCompare(b, "zh-Hans-CN");
+          })
+          .slice(0, Math.min(required, names.length));
+
+        names.forEach((name) => lastWorked.set(name, workers.includes(name)));
+        workers.forEach((name) => shifts.set(name, (shifts.get(name) || 0) + 1));
+
+        days.push({
+          day,
+          dateKey: `${monthValue}-${String(day).padStart(2, "0")}`,
+          weekLabel: weekNames[weekIndex],
+          isWeekend,
+          isMonday,
+          required,
+          workers,
+          off,
+        });
+      }
+
+      return days;
+    }
+
+    function cleanCell(values) {
+      return values.filter(Boolean);
+    }
+
+    function getScheduleDay(dateValue, names, cache) {
+      const monthValue = getMonthValue(dateValue);
+      if (!cache.has(monthValue)) {
+        cache.set(monthValue, generateSchedule(names, monthValue));
+      }
+      const dayNumber = parseDateValue(dateValue).getDate();
+      return cache.get(monthValue).find((day) => day.day === dayNumber);
+    }
+
+    function makeRoleTemplate(dayPlan) {
+      const workers = dayPlan.workers;
+      if (dayPlan.required >= 6) {
+        return {
+          front: cleanCell([workers[0], workers[1]]),
+          grill: cleanCell([workers[2]]),
+          hotpot: cleanCell([workers[3]]),
+          dish: cleanCell([workers[4]]),
+          runner: cleanCell([workers[5]]),
+          leader: cleanCell([workers[0], workers[1]]),
+          rest: [...dayPlan.off],
+        };
+      }
+
+      return {
+        front: cleanCell([workers[0]]),
+        grill: cleanCell([workers[1]]),
+        hotpot: cleanCell([workers[2]]),
+        dish: cleanCell([workers[3]]),
+        runner: [],
+        leader: cleanCell([workers[0]]),
+        rest: [...dayPlan.off],
+      };
+    }
+
+    function roleRowForDate(dateKey) {
+      return roleState.rows.find((row) => row.dateKey === dateKey);
+    }
+
+    function defaultDutyForDay(day) {
+      return day.workers.slice(0, day.isWeekend ? 2 : 1);
+    }
+
+    function dutyForDay(day) {
+      const row = roleRowForDate(day.dateKey);
+      const rawDuty = row ? row.leader : defaultDutyForDay(day);
+      return cleanCell(rawDuty || [])
+        .filter((name) => !isRoleNote(name))
+        .filter((name) => day.workers.includes(name))
+        .slice(0, day.isWeekend ? 2 : 1);
+    }
+
+    function normalizeDutyCells(names) {
+      const cache = new Map();
+      roleState.rows.forEach((row) => {
+        const day = getScheduleDay(row.dateKey, names, cache);
+        if (!day) return;
+        const maxDuty = day.isWeekend ? 2 : 1;
+        const normalized = [];
+        let keptPeople = 0;
+        for (let index = 0; index < row.leader.length; index += 1) {
+          const value = row.leader[index];
+          if (isRoleNote(value)) continue;
+          const canKeep = day.workers.includes(value) && keptPeople < maxDuty;
+          const attachedNotes = [];
+          let noteIndex = index + 1;
+          while (noteIndex < row.leader.length && isRoleNote(row.leader[noteIndex])) {
+            attachedNotes.push(row.leader[noteIndex]);
+            noteIndex += 1;
+          }
+          if (canKeep) {
+            normalized.push(value, ...attachedNotes);
+            keptPeople += 1;
+          }
+          index = noteIndex - 1;
+        }
+        if (normalized.length === 0) {
+          row.leader = defaultDutyForDay(day);
+        } else {
+          row.leader = normalized;
+        }
+      });
+    }
+
+    function money(value) {
+      return `¥${Number(value).toFixed(2)}`;
+    }
+
+    function calculateSalary(names, days) {
+      const baseSalary = Number(baseSalaryInput.value || 5000);
+      const daySalary = baseSalary / 30;
+      const employees = new Map(names.map((name) => [
+        name,
+        {
+          name,
+          baseSalary,
+          daySalary,
+          workDays: 0,
+          restDays: 0,
+          weekdayDuty: 0,
+          holidayDuty: 0,
+          manualExtraPay: Number(salaryAdjustments[name] || 0),
+          positionAllowance: Number(salaryAllowances[name] || 0),
+          totalSalary: baseSalary,
+          dutyDates: [],
+        },
+      ]));
+
+      days.forEach((day) => {
+        day.workers.forEach((name) => {
+          const stat = employees.get(name);
+          if (stat) stat.workDays += 1;
+        });
+        day.off.forEach((name) => {
+          const stat = employees.get(name);
+          if (stat) stat.restDays += 1;
+        });
+
+        const eligible = dutyForDay(day).filter((name) => employees.has(name));
+
+        eligible.forEach((name) => {
+          const stat = employees.get(name);
+          if (day.isWeekend) {
+            stat.holidayDuty += 1;
+          } else {
+            stat.weekdayDuty += 1;
+          }
+          stat.dutyDates.push(`${day.dateKey.slice(5)} ${day.weekLabel}`);
+        });
+      });
+
+      const rows = [...employees.values()].map((stat) => {
+        stat.totalSalary = stat.baseSalary + stat.manualExtraPay + stat.positionAllowance;
+        return stat;
+      });
+
+      return { rows, baseSalary, daySalary };
+    }
+
+    function salaryRow(label, value) {
+      const row = document.createElement("div");
+      row.className = "salary-line";
+      row.innerHTML = `<span>${label}</span><strong>${value}</strong>`;
+      return row;
+    }
+
+    function salaryInput(name, field, value, label, compact = false) {
+      const safeName = name.replace(/"/g, "&quot;");
+      return `<input class="salary-adjust-input" type="number" min="0" step="1" value="${Number(value || 0)}" data-salary-name="${safeName}" data-salary-field="${field}" aria-label="${safeName}${label}"${compact ? " inputmode=\"decimal\"" : ""}>`;
+    }
+
+    function updateManualSalary(name, field, value) {
+      const amount = Number(value || 0);
+      if (field === "allowance") {
+        salaryAllowances[name] = amount;
+      } else {
+        salaryAdjustments[name] = amount;
+      }
+      const baseSalary = Number(baseSalaryInput.value || 5000);
+      const extraPay = Number(salaryAdjustments[name] || 0);
+      const allowance = Number(salaryAllowances[name] || 0);
+      document.querySelectorAll(`[data-salary-name="${CSS.escape(name)}"][data-salary-field="${field}"]`).forEach((input) => {
+        if (document.activeElement !== input) input.value = amount;
+      });
+      document.querySelectorAll(`[data-salary-total="${CSS.escape(name)}"]`).forEach((cell) => {
+        cell.textContent = money(baseSalary + extraPay + allowance);
+      });
+      saveAppState();
+    }
+
+    function bindSalaryInputs() {
+      salaryDetail.querySelectorAll("[data-salary-name]").forEach((input) => {
+        input.addEventListener("input", () => {
+          updateManualSalary(input.dataset.salaryName, input.dataset.salaryField, input.value);
+        });
+      });
+      salaryTable.querySelectorAll("[data-salary-name]").forEach((input) => {
+        input.addEventListener("input", () => {
+          updateManualSalary(input.dataset.salaryName, input.dataset.salaryField, input.value);
+        });
+      });
+    }
+
+    function renderSalary(names, days) {
+      const salary = calculateSalary(names, days);
+      const currentValue = salaryEmployeeSelect.value;
+      salaryNote.textContent = `按月薪 ${salary.baseSalary} 元计算，日薪为 ${salary.baseSalary} / 30 = ${money(salary.daySalary)}。重复值班补发和岗位补贴由你手动输入，系统只做应发合计。`;
+      salaryEmployeeSelect.innerHTML = "";
+
+      if (salary.rows.length === 0) {
+        salaryEmployeeSelect.innerHTML = `<option value="">暂无员工</option>`;
+        salaryDetail.innerHTML = `<div class="empty">请输入人员名单后查看薪资。</div>`;
+        salaryTable.innerHTML = "";
+        return;
+      }
+
+      salary.rows.forEach((person) => {
+        const option = document.createElement("option");
+        option.value = person.name;
+        option.textContent = person.name;
+        salaryEmployeeSelect.append(option);
+      });
+      if (currentValue && salary.rows.some((person) => person.name === currentValue)) {
+        salaryEmployeeSelect.value = currentValue;
+      }
+
+      const selected = salary.rows.find((person) => person.name === salaryEmployeeSelect.value) || salary.rows[0];
+      salaryDetail.innerHTML = "";
+      salaryDetail.append(salaryRow("月基本工资", money(selected.baseSalary)));
+      salaryDetail.append(salaryRow("折算日薪", money(selected.daySalary)));
+      salaryDetail.append(salaryRow("上班天数", `${selected.workDays} 天`));
+      salaryDetail.append(salaryRow("休息天数", `${selected.restDays} 天`));
+      salaryDetail.append(salaryRow("工作日值班", `${selected.weekdayDuty} 天`));
+      salaryDetail.append(salaryRow("周末/节假日值班", `${selected.holidayDuty} 天`));
+      salaryDetail.append(salaryRow("重复值班补发金额", salaryInput(selected.name, "extra", selected.manualExtraPay, "重复值班补发金额")));
+      salaryDetail.append(salaryRow("岗位补贴", salaryInput(selected.name, "allowance", selected.positionAllowance, "岗位补贴")));
+      salaryDetail.append(salaryRow("应发合计", `<span class="salary-total" data-salary-total="${selected.name.replace(/"/g, "&quot;")}">${money(selected.totalSalary)}</span>`));
+
+      const tableRows = [
+        ["薪资项目", ...salary.rows.map((person) => person.name)],
+        ["月基本工资", ...salary.rows.map((person) => money(person.baseSalary))],
+        ["折算日薪", ...salary.rows.map((person) => money(person.daySalary))],
+        ["上班天数", ...salary.rows.map((person) => `${person.workDays} 天`)],
+        ["休息天数", ...salary.rows.map((person) => `${person.restDays} 天`)],
+        ["工作日值班", ...salary.rows.map((person) => `${person.weekdayDuty} 天`)],
+        ["周末/节假日值班", ...salary.rows.map((person) => `${person.holidayDuty} 天`)],
+        ["重复值班补发金额", ...salary.rows.map((person) => salaryInput(person.name, "extra", person.manualExtraPay, "重复值班补发金额", true))],
+        ["岗位补贴", ...salary.rows.map((person) => salaryInput(person.name, "allowance", person.positionAllowance, "岗位补贴", true))],
+        ["应发合计", ...salary.rows.map((person) => money(person.totalSalary))],
+      ];
+      salaryTable.innerHTML = tableRows
+        .map((row, rowIndex) => `
+          <tr>
+            ${row.map((cell, cellIndex) => {
+              const tag = rowIndex === 0 ? "th" : "td";
+              const person = salary.rows[cellIndex - 1];
+              const totalAttrs = rowIndex === tableRows.length - 1 && cellIndex > 0
+                ? ` class="salary-total" data-salary-total="${person.name.replace(/"/g, "&quot;")}"`
+                : "";
+              return `<${tag}${totalAttrs}>${cell}</${tag}>`;
+            }).join("")}
+          </tr>
+        `)
+        .join("");
+      bindSalaryInputs();
+    }
+
+    function defaultRoleRows(startDateValue, names) {
+      const scheduleCache = new Map();
+      const endDateValue = defaultRoleEndDate(startDateValue);
+      const safeEndDateValue = parseDateValue(endDateValue) < parseDateValue(startDateValue)
+        ? startDateValue
+        : endDateValue;
+      return Array.from({ length: daysBetween(startDateValue, safeEndDateValue) }, (_, index) => {
+        const date = addDays(startDateValue, index);
+        const dateKey = formatDateValue(date);
+        const dayPlan = getScheduleDay(dateKey, names, scheduleCache);
+        const template = makeRoleTemplate(dayPlan);
+        return {
+          dateKey,
+          dateLabel: formatCnDate(date),
+          weekLabel: weekNames[date.getDay()],
+          ...Object.fromEntries(roleKeys.map((key) => [key, cleanCell([...template[key]])])),
+        };
+      });
+    }
+
+    function makeChip(text, type) {
+      const chip = document.createElement("span");
+      chip.className = `chip ${type || ""}`;
+      chip.textContent = text;
+      return chip;
+    }
+
+    function tag(name, kind) {
+      const el = document.createElement("span");
+      el.className = `tag ${kind}`;
+      el.textContent = name;
+      return el;
+    }
+
+    function isRoleNote(value) {
+      return defaultRemarks.includes(value) || customRemarks.includes(value) || value === "\\" || value.includes("上班") || value.includes("卫生");
+    }
+
+    function renderPeoplePool(names) {
+      peoplePool.innerHTML = "";
+      const chips = [
+        ...names.map((name) => ({ label: name, type: "person" })),
+        ...defaultRemarks
+          .filter((label) => !hiddenRemarks.includes(label))
+          .map((label) => ({ label, type: "remark" })),
+        ...customRemarks.map((label) => ({ label, type: "remark" })),
+      ];
+      chips.forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = `person-chip ${item.type === "remark" ? "remark" : ""}`;
+        chip.draggable = true;
+        chip.textContent = item.label;
+        chip.dataset.person = item.label;
+        chip.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", item.label);
+          chip.classList.add("dragging");
+        });
+        chip.addEventListener("dragend", () => chip.classList.remove("dragging"));
+        if (item.type === "remark") {
+          chip.title = "双击删除备注";
+          chip.addEventListener("dblclick", () => {
+            const customIndex = customRemarks.indexOf(item.label);
+            if (customIndex >= 0) {
+              customRemarks.splice(customIndex, 1);
+            } else if (!hiddenRemarks.includes(item.label)) {
+              hiddenRemarks.push(item.label);
+            }
+            renderPeoplePool(parseNames(namesInput.value));
+            saveAppState();
+          });
+        }
+        peoplePool.append(chip);
+      });
+    }
+
+    function ensureRoleRows(names = parseNames(namesInput.value)) {
+      ensureRoleDateInputs();
+      const baseDate = roleStartInput.value;
+      const endDate = roleEndInput.value;
+      const namesKey = names.join("\n");
+      const rangeKey = `${baseDate}|${endDate}`;
+      if (roleState.baseDate !== rangeKey || roleState.namesKey !== namesKey || roleState.rows.length === 0) {
+        roleState.baseDate = rangeKey;
+        roleState.namesKey = namesKey;
+        roleState.rows = defaultRoleRows(baseDate, names);
+      }
+    }
+
+    function getRoleCell(rowIndex, key) {
+      return roleState.rows[rowIndex][key];
+    }
+
+    function roleTitle(key) {
+      return {
+        front: "前厅",
+        grill: "烤鱼",
+        hotpot: "香锅",
+        dish: "洗碗",
+        runner: "通岗",
+        leader: "值班",
+        rest: "休息",
+      }[key];
+    }
+
+    function notesForPerson(values, personIndex) {
+      const notes = [];
+      for (let index = personIndex + 1; index < values.length; index += 1) {
+        if (!isRoleNote(values[index])) break;
+        notes.push({ value: values[index], valueIndex: index });
+      }
+      return notes;
+    }
+
+    function canPlaceInRole(rowIndex, key, value) {
+      if (isRoleNote(value) || key !== "leader") return true;
+      const row = roleState.rows[rowIndex];
+      if (!row) return false;
+      const day = getScheduleDay(row.dateKey, parseNames(namesInput.value), new Map());
+      return day.workers.includes(value);
+    }
+
+    function removeDragSource(sourceText) {
+      if (!sourceText) return;
+      try {
+        const source = JSON.parse(sourceText);
+        const sourceValues = getRoleCell(source.rowIndex, source.key);
+        if (sourceValues && sourceValues[source.valueIndex] === source.person) {
+          removePersonWithNotes(sourceValues, source.valueIndex);
+        }
+      } catch (error) {
+        // Ignore malformed drag data from outside the table.
+      }
+    }
+
+    function removePersonWithNotes(values, personIndex) {
+      let deleteCount = 1;
+      while (
+        personIndex + deleteCount < values.length &&
+        isRoleNote(values[personIndex + deleteCount])
+      ) {
+        deleteCount += 1;
+      }
+      values.splice(personIndex, deleteCount);
+    }
+
+    function renderRoleCell(container, values, rowIndex, key) {
+      container.innerHTML = "";
+      const people = values
+        .map((value, valueIndex) => ({ value, valueIndex }))
+        .filter((item) => !isRoleNote(item.value));
+      const notes = values
+        .map((value, valueIndex) => ({ value, valueIndex }))
+        .filter((item) => isRoleNote(item.value));
+      if (people.length > 0) {
+        people.forEach((item, index) => {
+          const { value, valueIndex } = item;
+          const block = document.createElement("span");
+          block.className = "person-block";
+          block.draggable = true;
+          block.dataset.person = value;
+          block.title = "双击移除";
+
+          const name = document.createElement("span");
+          name.className = "cell-name";
+          name.textContent = value;
+          block.append(name);
+
+          const personNotes = notesForPerson(values, valueIndex);
+          if (personNotes.length > 0) {
+            personNotes.forEach((note) => {
+              const noteEl = document.createElement("span");
+              noteEl.className = "person-note";
+              noteEl.textContent = note.value;
+              noteEl.title = "双击移除备注";
+              noteEl.addEventListener("dblclick", (event) => {
+                event.stopPropagation();
+                getRoleCell(rowIndex, key).splice(note.valueIndex, 1);
+                render();
+              });
+              block.append(noteEl);
+            });
+          }
+
+          block.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/plain", value);
+            event.dataTransfer.setData("application/json", JSON.stringify({
+              rowIndex,
+              key,
+              valueIndex,
+              person: value,
+            }));
+          });
+          block.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            block.classList.add("over");
+          });
+          block.addEventListener("dragleave", () => block.classList.remove("over"));
+          block.addEventListener("drop", (event) => {
+            const dragged = event.dataTransfer.getData("text/plain").trim();
+            if (!isRoleNote(dragged)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            block.classList.remove("over");
+            removeDragSource(event.dataTransfer.getData("application/json"));
+            const targetValues = getRoleCell(rowIndex, key);
+            const currentPersonIndex = targetValues.indexOf(value);
+            let insertAt = currentPersonIndex + 1;
+            while (insertAt < targetValues.length && isRoleNote(targetValues[insertAt])) {
+              insertAt += 1;
+            }
+            targetValues.splice(insertAt, 0, dragged);
+            render();
+          });
+          block.addEventListener("dblclick", () => {
+            getRoleCell(rowIndex, key).splice(valueIndex, 1);
+            render();
+          });
+          container.append(block);
+        });
+        return;
+      }
+
+      notes.forEach((item) => {
+        const { value, valueIndex } = item;
+        const name = document.createElement("span");
+        name.className = "cell-name remark";
+        name.draggable = true;
+        name.textContent = value;
+        name.dataset.person = value;
+        name.title = "双击移除";
+        name.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", value);
+          event.dataTransfer.setData("application/json", JSON.stringify({
+            rowIndex,
+            key,
+            valueIndex,
+            person: value,
+          }));
+        });
+        name.addEventListener("dblclick", () => {
+          getRoleCell(rowIndex, key).splice(valueIndex, 1);
+          render();
+        });
+        container.append(name);
+      });
+    }
+
+    function renderRoleTable(names = parseNames(namesInput.value)) {
+      ensureRoleRows(names);
+      normalizeDutyCells(names);
+      const first = roleState.rows[0];
+      const last = roleState.rows[roleState.rows.length - 1];
+      roleCaption.textContent = `${first.dateLabel}至${last.dateLabel}工作安排表`;
+      roleBody.innerHTML = "";
+
+      roleState.rows.forEach((row, rowIndex) => {
+        const card = document.createElement("article");
+        card.className = "role-day-card";
+        card.innerHTML = `
+          <div class="role-day-head">
+            <span>${row.dateLabel}</span>
+            <span>${row.weekLabel}</span>
+          </div>
+          <div class="role-grid">
+            ${roleKeys.map((key) => `
+              <section class="role-slot ${key === "rest" ? "rest" : ""}">
+                <p class="role-slot-title">${roleTitle(key)}</p>
+                <div class="drop-cell" data-row="${rowIndex}" data-key="${key}"></div>
+              </section>
+            `).join("")}
+          </div>
+        `;
+        roleBody.append(card);
+      });
+
+      roleBody.querySelectorAll(".drop-cell").forEach((cell) => {
+        const rowIndex = Number(cell.dataset.row);
+        const key = cell.dataset.key;
+        renderRoleCell(cell, getRoleCell(rowIndex, key), rowIndex, key);
+        cell.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          cell.classList.add("over");
+        });
+        cell.addEventListener("dragleave", () => cell.classList.remove("over"));
+        cell.addEventListener("drop", (event) => {
+          event.preventDefault();
+          cell.classList.remove("over");
+          const person = event.dataTransfer.getData("text/plain").trim();
+          if (!person) return;
+          if (!canPlaceInRole(rowIndex, key, person)) return;
+          const values = getRoleCell(rowIndex, key);
+          const sourceText = event.dataTransfer.getData("application/json");
+          if (sourceText) {
+            try {
+              const source = JSON.parse(sourceText);
+              const sourceValues = getRoleCell(source.rowIndex, source.key);
+              if (sourceValues && sourceValues[source.valueIndex] === source.person) {
+                removePersonWithNotes(sourceValues, source.valueIndex);
+              }
+            } catch (error) {
+              // Ignore malformed drag data from outside the table.
+            }
+          }
+          if (key === "leader" && !isRoleNote(person)) {
+            const row = roleState.rows[rowIndex];
+            const day = getScheduleDay(row.dateKey, parseNames(namesInput.value), new Map());
+            const maxDuty = day.isWeekend ? 2 : 1;
+            while (values.filter((value) => !isRoleNote(value)).length >= maxDuty) {
+              const oldIndex = values.findIndex((value) => !isRoleNote(value));
+              if (oldIndex === -1) break;
+              removePersonWithNotes(values, oldIndex);
+            }
+          }
+          const insertAt = values.findIndex(isRoleNote);
+          if (insertAt === -1) {
+            values.push(person);
+          } else {
+            values.splice(insertAt, 0, person);
+          }
+          render();
+        });
+      });
+    }
+
+    function renderNameGroup(parent, title, names, kind) {
+      const section = document.createElement("div");
+      section.className = "section";
+      section.innerHTML = `<p class="section-title ${kind}">${title}</p>`;
+      const list = document.createElement("div");
+      list.className = "names";
+      if (names.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "empty";
+        empty.textContent = "无";
+        list.append(empty);
+      } else {
+        names.forEach((name) => list.append(tag(name, kind)));
+      }
+      section.append(list);
+      parent.append(section);
+    }
+
+    function render() {
+      const selectedDate = dateInput.value || todayValue();
+      const monthValue = getMonthValue(selectedDate);
+      const names = parseNames(namesInput.value);
+      const days = generateSchedule(names, monthValue);
+      const [year, month] = monthValue.split("-").map(Number);
+      const firstWeekday = new Date(year, month - 1, 1).getDay();
+      const weekends = days.filter((day) => day.isWeekend).length;
+      const mondays = days.filter((day) => day.isMonday).length;
+      const normalDays = days.length - weekends - mondays;
+      const shortageDays = days.filter((day) => day.workers.length < day.required).length;
+
+      state.days = days;
+      state.monthValue = monthValue;
+
+      monthTitle.textContent = `${year} 年 ${month} 月排班`;
+      exportBtn.disabled = names.length === 0;
+      exportExcelBtn.disabled = names.length === 0;
+      renderPeoplePool(names);
+      renderRoleTable(names);
+      renderSalary(names, days);
+      summary.innerHTML = "";
+      summary.append(makeChip(`员工 ${names.length} 人`));
+      summary.append(makeChip(`周一 ${mondays} 天`));
+      summary.append(makeChip(`周二至周五 ${normalDays} 天`));
+      summary.append(makeChip(`周末 ${weekends} 天`));
+      summary.append(makeChip(names.length >= 6 && shortageDays === 0 ? "人数满足排班" : `有 ${shortageDays} 天缺人`, names.length >= 6 && shortageDays === 0 ? "good" : "warn"));
+      summary.append(makeChip("每人最多休 2 天"));
+
+      calendar.innerHTML = "";
+      weekNames.forEach((name) => {
+        const weekday = document.createElement("div");
+        weekday.className = "weekday";
+        weekday.textContent = name;
+        calendar.append(weekday);
+      });
+
+      for (let index = 0; index < firstWeekday; index += 1) {
+        const blank = document.createElement("div");
+        blank.className = "blank";
+        calendar.append(blank);
+      }
+
+      days.forEach((day) => {
+        const card = document.createElement("article");
+        card.className = `day ${day.isWeekend ? "weekend" : ""}`;
+        card.innerHTML = `
+          <div class="date-line">
+            <div>
+              <div class="date-num">${day.day}</div>
+              <div class="need">${day.weekLabel} · 需 ${day.required} 人</div>
+            </div>
+            ${day.workers.length < day.required ? `<span class="shortage">缺 ${day.required - day.workers.length}</span>` : ""}
+          </div>
+        `;
+        renderNameGroup(card, "上班", day.workers, "work");
+        renderNameGroup(card, "值班", dutyForDay(day), "work");
+        renderNameGroup(card, "休息", day.off, "off");
+        calendar.append(card);
+      });
+      saveAppState();
+    }
+
+    function csvEscape(value) {
+      const text = String(value);
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function htmlEscape(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function roleCellText(values) {
+      if (values.length === 0) return "";
+      return values
+        .map((value) => {
+          const safeValue = htmlEscape(value);
+          if (value.includes("上班")) return `（${safeValue}）`;
+          if (value.includes("卫生")) return `（${safeValue}）`;
+          return safeValue;
+        })
+        .join("、")
+        .replace(/、（/g, "<br>（");
+    }
+
+    function exportRoleExcel() {
+      ensureRoleRows();
+      const first = roleState.rows[0];
+      const last = roleState.rows[roleState.rows.length - 1];
+      const title = `${first.dateLabel}至${last.dateLabel}工作安排表`;
+      const rows = roleState.rows.map((row) => `
+        <tr>
+          <td>${htmlEscape(row.dateLabel)}</td>
+          <td>${htmlEscape(row.weekLabel)}</td>
+          ${roleKeys.map((key) => `<td class="${key === "rest" ? "rest" : ""}">${roleCellText(row[key])}</td>`).join("")}
+        </tr>
+      `).join("");
+      const html = `
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <style>
+              table { border-collapse: collapse; font-family: SimSun, "Microsoft YaHei", Arial, sans-serif; }
+              caption { font-size: 24pt; font-weight: bold; padding: 10px; }
+              th, td { border: 1px solid #000; padding: 8px; text-align: center; vertical-align: middle; font-size: 14pt; mso-number-format:"\\@"; }
+              th { font-weight: bold; }
+              .rest { background: #ffff00; }
+            </style>
+          </head>
+          <body>
+            <table>
+              <caption>${htmlEscape(title)}</caption>
+              <thead>
+                <tr>
+                  <th colspan="2">日期</th>
+                  <th>前厅　人员</th>
+                  <th>烤鱼<br>岗位</th>
+                  <th>香锅<br>岗位</th>
+                  <th>洗碗<br>人员</th>
+                  <th>通岗人员　前厅+后厨</th>
+                  <th>值班<br>人员</th>
+                  <th class="rest">休息 人员</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </body>
+        </html>
+      `;
+      const blob = new Blob([`\uFEFF${html}`], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${title}.xls`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function exportCsv() {
+      const rows = [
+        ["日期", "星期", "类型", "需要人数", "上班员工", "休息员工"],
+        ...state.days.map((day) => [
+          day.dateKey,
+          day.weekLabel,
+          day.isWeekend ? "周末" : day.isMonday ? "周一" : "周二至周五",
+          day.required,
+          day.workers.join("、"),
+          day.off.join("、"),
+        ]),
+      ];
+      const csv = rows.map((row) => row.map(csvEscape).join(",")).join("\n");
+      const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `餐厅排班-${state.monthValue}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    dateInput.value = todayValue();
+    namesInput.value = "";
+    sampleBtn.addEventListener("click", () => {
+      namesInput.value = sampleNames;
+      roleState.baseDate = "";
+      roleState.namesKey = "";
+      roleState.rows = [];
+      render();
+    });
+    clearSaveBtn.addEventListener("click", clearSavedState);
+    resetRoleBtn.addEventListener("click", () => {
+      roleState.baseDate = "";
+      roleState.namesKey = "";
+      roleState.rows = [];
+      render();
+    });
+    addRemarkBtn.addEventListener("click", () => {
+      const remark = remarkInput.value.trim();
+      if (!remark) return;
+      if (!customRemarks.includes(remark) && !parseNames(namesInput.value).includes(remark)) {
+        customRemarks.push(remark);
+      }
+      remarkInput.value = "";
+      renderPeoplePool(parseNames(namesInput.value));
+      saveAppState();
+    });
+    remarkInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addRemarkBtn.click();
+      }
+    });
+    dateInput.addEventListener("change", render);
+    roleStartInput.addEventListener("change", () => {
+      roleState.baseDate = "";
+      roleState.rows = [];
+      render();
+    });
+    roleEndInput.addEventListener("change", () => {
+      roleState.baseDate = "";
+      roleState.rows = [];
+      render();
+    });
+    namesInput.addEventListener("input", render);
+    baseSalaryInput.addEventListener("input", render);
+    exportBtn.addEventListener("click", exportCsv);
+    exportExcelBtn.addEventListener("click", exportRoleExcel);
+    salaryEmployeeSelect.addEventListener("change", () => {
+      renderSalary(parseNames(namesInput.value), state.days);
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        namesInput.value = String(reader.result || "");
+        roleState.baseDate = "";
+        roleState.namesKey = "";
+        roleState.rows = [];
+        render();
+      };
+      reader.readAsText(file);
+    });
+    loadAppState();
+    ensureRoleDateInputs();
+    render();
+  </script>
+</body>
+</html>
